@@ -18,7 +18,7 @@ service Compat {
     // attendance: replaces its direct reads and writes of kyc-project-task-states.
     rpc ListPendingTasks(ListTasksRequest) returns (TaskPage) {}     // was GetPendingTasks
     rpc ListEmployeeTasks(ListTasksRequest) returns (TaskPage) {}    // was GetEmployeeTasks / GetEmployeeTasksAll
-    rpc ListProjectTasks(ListTasksRequest) returns (TaskPage) {}     // was GetTasksByProjectId
+    rpc ListTeamTasks(ListTasksRequest) returns (TaskPage) {}     // was GetTasksByProjectId
     rpc GetTaskEfforts(GetTaskEffortsRequest) returns (GetTaskEffortsResponse) {} // was GetTaskByProjectAndTaskId
     // Sets the approved hours of one timesheet entry, identified by
     // (employee_id, task, work_date). Setting the same value again changes
@@ -38,7 +38,7 @@ service Compat {
     rpc CreateTaskFromTicket(CreateTaskFromTicketRequest) returns (CreateTaskFromTicketResponse) {}
 
     // kyc: hourly CalculateActualWorkedHours
-    rpc GetProjectHours(GetProjectHoursRequest) returns (GetProjectHoursResponse) {}
+    rpc GetTeamHours(GetTeamHoursRequest) returns (GetTeamHoursResponse) {}
 }
 
 message Empty {}
@@ -61,15 +61,15 @@ enum Priority {
 }
 
 message TaskRef {
-    string project_id = 1;
+    string team_id = 1;
     string task_id = 2;
 }
 
 message Task {
     string task_id = 1;           // v1 key, e.g. ABC-12
     string legacy_task_id = 2;    // set for migrated tasks
-    string project_id = 3;
-    string project_name = 4;      // an internal team's: its internal project's name
+    string team_id = 3;
+    string project_name = 4;      // the team's project; an internal team's internal project
     string client_name = 5;
     string title = 6;
     string state_id = 7;
@@ -86,7 +86,7 @@ message Task {
     string created_by_name = 18;
     string created_at = 19;
     string updated_at = 20;
-    string team_name = 21;        // set when project_id is an internal team
+    string team_name = 21;        // set when team_id is an internal team
 }
 
 // One request shape for every task list. Which fields a method reads:
@@ -94,12 +94,12 @@ message Task {
 //                      employee's projects, assigned to them, or every open
 //                      task of a whole-org project.
 //   ListEmployeeTasks: employee_id, include_closed. Tasks assigned to them.
-//   ListProjectTasks:  employee_id, project_id. Open tasks of one project
-//                      assigned to them, or all open ones on a whole-org project.
+//   ListTeamTasks:  employee_id, team_id. Open tasks of one team
+//                      assigned to them, or all open ones on a whole-org team.
 //   ListOpenTasks:     employee_id. Open tasks assigned to them, every project.
 message ListTasksRequest {
     string employee_id = 1;
-    string project_id = 2;
+    string team_id = 2;
     bool include_closed = 3;      // also done and cancelled
     int32 page_size = 4;          // default 200, at most 500
     string page_token = 5;        // from the previous TaskPage
@@ -127,7 +127,7 @@ message GetTaskEffortsResponse {
 
 message SetApprovedHoursRequest {
     string employee_id = 1;       // whose hours
-    string project_id = 2;
+    string team_id = 2;
     string task_id = 3;
     string work_date = 4;
     double hours = 5;             // 0 removes the entry
@@ -156,7 +156,7 @@ message ChangeEmployeeIdResponse {
 message ReassignOpenTasksRequest {
     string from_employee_id = 1;
     string to_employee_id = 2;
-    repeated string project_ids = 3;  // empty: every project
+    repeated string team_ids = 3;     // empty: every team
     string by_employee_id = 4;        // who asked, for the activity log
 }
 
@@ -166,7 +166,7 @@ message ReassignOpenTasksResponse {
 
 message CreateTaskFromTicketRequest {
     string ticket_id = 1;
-    string project_id = 2;
+    string team_id = 2;
     string title = 3;
     string description = 4;
     repeated string assignee_ids = 5;
@@ -180,15 +180,15 @@ message CreateTaskFromTicketResponse {
     bool created = 2;             // false: a task for this ticket already existed
 }
 
-message GetProjectHoursRequest {
-    repeated string project_ids = 1;  // at most 500
+message GetTeamHoursRequest {
+    repeated string team_ids = 1;     // at most 500
 }
 
-message ProjectHours {
-    string project_id = 1;
-    double actual_hours = 2;      // sum of approved hours on the project's tasks
+message TeamHours {
+    string team_id = 1;
+    double actual_hours = 2;      // sum of approved hours on the team's tasks
 }
 
-message GetProjectHoursResponse {
-    repeated ProjectHours projects = 1;
+message GetTeamHoursResponse {
+    repeated TeamHours teams = 1;
 }
