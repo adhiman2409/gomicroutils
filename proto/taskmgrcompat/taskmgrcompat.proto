@@ -39,6 +39,13 @@ service Compat {
 
     // kyc: hourly CalculateActualWorkedHours
     rpc GetTeamHours(GetTeamHoursRequest) returns (GetTeamHoursResponse) {}
+
+    // attendance: who approves the timesheet entries of internal teams (team
+    // ids starting with ITM-), which kyc does not hold. With team_ids: those
+    // teams. With employee_id: the active teams the employee is on (team
+    // manager, project manager, or a member not yet released). Neither: every
+    // active internal team.
+    rpc ListTimesheetTeams(ListTimesheetTeamsRequest) returns (ListTimesheetTeamsResponse) {}
 }
 
 message Empty {}
@@ -191,4 +198,42 @@ message TeamHours {
 
 message GetTeamHoursResponse {
     repeated TeamHours teams = 1;
+}
+
+message ListTimesheetTeamsRequest {
+    repeated string team_ids = 1;     // at most 500
+    string employee_id = 2;
+}
+
+message TimesheetPerson {
+    string employee_id = 1;
+    string name = 2;
+    string email = 3;
+}
+
+message TimesheetTeamMember {
+    string employee_id = 1;
+    string name = 2;
+    string from = 3;                  // YYYY-MM-DD
+    string to = 4;                    // YYYY-MM-DD; "" open-ended
+}
+
+// TimesheetTeam: an internal team with its approvers. Entries go to the
+// team manager; to the project manager when the team has none. The project
+// manager may approve or reject any entry of the team.
+message TimesheetTeam {
+    string team_id = 1;
+    string team_name = 2;
+    string project_id = 3;            // the internal project
+    string project_name = 4;
+    TimesheetPerson team_manager = 5;     // unset: the team has none
+    TimesheetPerson project_manager = 6;  // unset on projects made before it
+    repeated TimesheetTeamMember members = 7;  // released members included
+    string status = 8;                // "Active" for now
+    string start_date = 9;
+    string end_date = 10;
+}
+
+message ListTimesheetTeamsResponse {
+    repeated TimesheetTeam teams = 1;
 }
