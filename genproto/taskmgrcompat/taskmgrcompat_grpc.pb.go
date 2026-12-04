@@ -30,6 +30,7 @@ const (
 	Compat_ReassignOpenTasks_FullMethodName    = "/taskmgrcompat.Compat/ReassignOpenTasks"
 	Compat_CreateTaskFromTicket_FullMethodName = "/taskmgrcompat.Compat/CreateTaskFromTicket"
 	Compat_GetTeamHours_FullMethodName         = "/taskmgrcompat.Compat/GetTeamHours"
+	Compat_ListTimesheetTeams_FullMethodName   = "/taskmgrcompat.Compat/ListTimesheetTeams"
 )
 
 // CompatClient is the client API for Compat service.
@@ -57,6 +58,12 @@ type CompatClient interface {
 	CreateTaskFromTicket(ctx context.Context, in *CreateTaskFromTicketRequest, opts ...grpc.CallOption) (*CreateTaskFromTicketResponse, error)
 	// kyc: hourly CalculateActualWorkedHours
 	GetTeamHours(ctx context.Context, in *GetTeamHoursRequest, opts ...grpc.CallOption) (*GetTeamHoursResponse, error)
+	// attendance: who approves the timesheet entries of internal teams (team
+	// ids starting with ITM-), which kyc does not hold. With team_ids: those
+	// teams. With employee_id: the active teams the employee is on (team
+	// manager, project manager, or a member not yet released). Neither: every
+	// active internal team.
+	ListTimesheetTeams(ctx context.Context, in *ListTimesheetTeamsRequest, opts ...grpc.CallOption) (*ListTimesheetTeamsResponse, error)
 }
 
 type compatClient struct {
@@ -166,6 +173,15 @@ func (c *compatClient) GetTeamHours(ctx context.Context, in *GetTeamHoursRequest
 	return out, nil
 }
 
+func (c *compatClient) ListTimesheetTeams(ctx context.Context, in *ListTimesheetTeamsRequest, opts ...grpc.CallOption) (*ListTimesheetTeamsResponse, error) {
+	out := new(ListTimesheetTeamsResponse)
+	err := c.cc.Invoke(ctx, Compat_ListTimesheetTeams_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CompatServer is the server API for Compat service.
 // All implementations must embed UnimplementedCompatServer
 // for forward compatibility
@@ -191,6 +207,12 @@ type CompatServer interface {
 	CreateTaskFromTicket(context.Context, *CreateTaskFromTicketRequest) (*CreateTaskFromTicketResponse, error)
 	// kyc: hourly CalculateActualWorkedHours
 	GetTeamHours(context.Context, *GetTeamHoursRequest) (*GetTeamHoursResponse, error)
+	// attendance: who approves the timesheet entries of internal teams (team
+	// ids starting with ITM-), which kyc does not hold. With team_ids: those
+	// teams. With employee_id: the active teams the employee is on (team
+	// manager, project manager, or a member not yet released). Neither: every
+	// active internal team.
+	ListTimesheetTeams(context.Context, *ListTimesheetTeamsRequest) (*ListTimesheetTeamsResponse, error)
 	mustEmbedUnimplementedCompatServer()
 }
 
@@ -230,6 +252,9 @@ func (UnimplementedCompatServer) CreateTaskFromTicket(context.Context, *CreateTa
 }
 func (UnimplementedCompatServer) GetTeamHours(context.Context, *GetTeamHoursRequest) (*GetTeamHoursResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetTeamHours not implemented")
+}
+func (UnimplementedCompatServer) ListTimesheetTeams(context.Context, *ListTimesheetTeamsRequest) (*ListTimesheetTeamsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListTimesheetTeams not implemented")
 }
 func (UnimplementedCompatServer) mustEmbedUnimplementedCompatServer() {}
 
@@ -442,6 +467,24 @@ func _Compat_GetTeamHours_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Compat_ListTimesheetTeams_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTimesheetTeamsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CompatServer).ListTimesheetTeams(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Compat_ListTimesheetTeams_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CompatServer).ListTimesheetTeams(ctx, req.(*ListTimesheetTeamsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Compat_ServiceDesc is the grpc.ServiceDesc for Compat service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -492,6 +535,10 @@ var Compat_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTeamHours",
 			Handler:    _Compat_GetTeamHours_Handler,
+		},
+		{
+			MethodName: "ListTimesheetTeams",
+			Handler:    _Compat_ListTimesheetTeams_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
