@@ -45,6 +45,8 @@ type EmployeeSummary struct {
 	ReleavingDate                     string             `bson:"releaving_date"`
 	MarkedReleavedOn                  time.Time          `bson:"marked_releaved_on"`
 	IsProfileEditingLocked            bool               `bson:"is_profile_editing_locked"`
+	IsOnProjectHolidayCalendar        bool               `bson:"is_on_project_holiday_calendar"`
+	HolidayCalendarProjectId          string             `bson:"holiday_calendar_project_id"`
 	Country                           string             `bson:"country"`
 	State                             string             `bson:"state"`
 	City                              string             `bson:"city"`

@@ -13,6 +13,16 @@ type ProjectIdCounter struct {
 	Counter  int64              `bson:"counter"`
 }
 
+type ProjectHoliday struct {
+	ID          primitive.ObjectID `bson:"_id"`
+	Day         string             `bson:"day"`
+	Month       string             `bson:"month"`
+	Year        string             `bson:"year"`
+	Type        string             `bson:"type"`
+	WeekDay     string             `bson:"week_day"`
+	Description string             `bson:"description"`
+}
+
 type ProjectShifts struct {
 	ID                primitive.ObjectID `bson:"_id"`
 	ProjectId         string             `bson:"project_id"`
@@ -59,6 +69,7 @@ type ProjectInfo struct {
 	ProjectWeeklyOffDay             string              `bson:"project_weekly_off_day"`
 	TeamMembers                     []ProjectTeamMember `bson:"team_members"`
 	ReleasedTeamMembers             []ProjectTeamMember `bson:"released_team_members"`
+	ProjectHolidays                 []ProjectHoliday    `bson:"project_holidays"`
 	ShiftTypes                      []ShiftType         `bson:"shift_types"`
 	AskForExternalApproval          bool                `bson:"ask_for_external_approval"`
 	CreatedBy                       string              `bson:"created_by"`
