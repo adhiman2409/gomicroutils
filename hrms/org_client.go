@@ -62,6 +62,7 @@ type ClientInfo struct {
 	EstimatedEffortInHours     float64               `bson:"estimated_effort_in_hours"`
 	ActualEffortInHours        float64               `bson:"actual_effort_in_hours"`
 	ResourcesRequired          []ResourceRequirement `bson:"resources_required"`
+	ProjectHolidays            []ProjectHoliday      `bson:"project_holidays"`
 	CreatedBy                  string                `bson:"created_by"`
 	CreatedAt                  time.Time             `bson:"created_at"`
 	UpdatedAt                  time.Time             `bson:"updated_at"`
