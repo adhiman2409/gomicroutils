@@ -310,6 +310,7 @@ type Appraisal struct {
 	Awards                          []Award                      `bson:"awards"`
 	HRFeedbacks                     []HRFeedback                 `bson:"hr_feedbacks"`
 	OverallEmployeeRating           string                       `bson:"overall_employee_rating"`
+	ProjectManagerFeedbacks         []ProjectManagerFeedback     `bson:"project_manager_feedbacks"`
 	OverallEmployeeRemarks          string                       `bson:"overall_employee_remarks"`
 	OverallManagerRating            string                       `bson:"overall_manager_rating"`
 	OverallManagerRemarks           string                       `bson:"overall_manager_remarks"`
@@ -538,4 +539,28 @@ type TenantResignationConfig struct {
 	NotifyDepartmentHead        bool                    `bson:"notify_department_head,omitempty"`
 	CustomNotificationEmailList []string                `bson:"custom_notification_email_list,omitempty"`
 	UpdatedAt                   time.Time               `bson:"updated_at"`
+}
+
+type ProjectManagerFeedback struct {
+	Id             string                          `bson:"id"`
+	ManagerName    string                          `bson:"manager_name"`
+	ManagerEmail   string                          `bson:"manager_email"`
+	Projects       []ProjectManagerFeedbackProject `bson:"projects"`
+	Token          string                          `bson:"token" json:"-"`
+	TokenExpiresAt time.Time                       `bson:"token_expires_at"`
+	Status         string                          `bson:"status"`
+	RequestedAt    time.Time                       `bson:"requested_at"`
+	EmailSentAt    time.Time                       `bson:"email_sent_at"`
+	EmailError     string                          `bson:"email_error,omitempty"`
+	Rating         int                             `bson:"rating"`
+	MaxRating      int                             `bson:"max_rating"`
+	Remarks        string                          `bson:"remarks"`
+	RespondedAt    time.Time                       `bson:"responded_at"`
+	RespondedIP    string                          `bson:"responded_ip,omitempty"`
+}
+
+type ProjectManagerFeedbackProject struct {
+	ProjectName string `bson:"project_name"`
+	ClientName  string `bson:"client_name"`
+	Role        string `bson:"role"`
 }
