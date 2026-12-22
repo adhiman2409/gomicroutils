@@ -172,6 +172,7 @@ const PAYMENTS_BANK_DETAILS_COLLECTION = "payments-bank-details-collection"
 
 const ATTENDANCE_COLLECTION_MONTHLY_TIMESHEET = "attendance-monthly-timesheet"
 const ATTENDANCE_COLLECTION_MONTHLY_TIMESHEET_APPROVALS = "attendance-monthly-timesheet-approvals"
+const ATTENDANCE_COLLECTION_OFF_DAY_WORK_REQUESTS = "attendance-off-day-work-requests"
 
 const ANALYTIC_COLLECTION_ANALYTICS = "analytic-analytics"
 
@@ -269,6 +270,11 @@ const EMPLOYEE_COLLECTION_APP_PERMISSIONS = "employee-app-permissions"
 const TENANT_ATTENDANCE_CONFIG_COLLECTION = "tenant-attendance-config"
 
 const TENANT_REIMBURSEMENT_CONFIG_COLLECTION = "tenant-reimbursement-config"
+
+func GetOffDayWorkRequestsCollection(client *mongo.Client, domain string) *mongo.Collection {
+	db := client.Database(strings.Replace(domain, ".", "_", -1))
+	return db.Collection(ATTENDANCE_COLLECTION_OFF_DAY_WORK_REQUESTS)
+}
 
 func GetTenantReimbursementConfigCollection(client *mongo.Client, domain string) *mongo.Collection {
 	db := client.Database(strings.ReplaceAll(domain, ".", "_"))
