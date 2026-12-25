@@ -189,6 +189,7 @@ type MeetingInfo struct {
 	Title                string               `bson:"title"`
 	MeetingDate          time.Time            `bson:"meeting_date"`
 	Mode                 string               `bson:"mode"`
+	Location             string               `bson:"location,omitempty"` // where an in-person meeting is held
 	Status               string               `bson:"status,omitempty"`
 	Timeline             []LeadRemark         `bson:"timeline,omitempty"`
 	InternalAttendees    []string             `bson:"internal_attendees,omitempty"`
